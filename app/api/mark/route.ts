@@ -9,6 +9,30 @@ import { getAuthenticatedUser } from "@/lib/supabase-auth";
 
 export const maxDuration = 60;
 
+// In-process rate limiter: 20 requests per 60 s per IP.
+// Works within a single process instance. For distributed enforcement,
+// configure Vercel Firewall rules or add Upstash Redis.
+const RATE_WINDOW_MS = 60_000;
+const RATE_MAX = 20;
+const rateLimiter = new Map<string, number[]>();
+
+function isRateLimited(req: Request): boolean {
+  const ip =
+    (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() ||
+    (req.headers.get("x-real-ip") ?? "") ||
+    "unknown";
+  const now = Date.now();
+  const hits = (rateLimiter.get(ip) ?? []).filter((t) => t > now - RATE_WINDOW_MS);
+  hits.push(now);
+  rateLimiter.set(ip, hits);
+  if (rateLimiter.size > 5_000) {
+    for (const [k, v] of rateLimiter) {
+      if (v.every((t) => t <= now - RATE_WINDOW_MS)) rateLimiter.delete(k);
+    }
+  }
+  return hits.length > RATE_MAX;
+}
+
 const MAX_ANSWER = 6000;
 const MAX_IMAGES = 2;
 const MAX_IMAGE_B64 = 2_500_000; // ~1.8 MB per photo after browser resizing
@@ -17,6 +41,13 @@ const MAX_REQUEST_BYTES = 4_200_000;
 const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;
 
 export async function POST(req: Request) {
+  if (isRateLimited(req)) {
+    return NextResponse.json(
+      { error: "Too many marking requests. Please wait a minute before trying again." },
+      { status: 429, headers: { "Retry-After": "60" } },
+    );
+  }
+
   const parsed = await readJsonObject(req, MAX_REQUEST_BYTES);
   if (parsed.error === "too_large") {
     return NextResponse.json({ error: "This request is too large. Try a smaller photo." }, { status: 413 });
