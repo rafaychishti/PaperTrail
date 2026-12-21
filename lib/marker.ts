@@ -1,9 +1,9 @@
 import Anthropic from "@anthropic-ai/sdk";
 import type { MarkPoint, MarkResult, Question } from "./types";
-import { applyRules, schemeFromAi, type AiPoint } from "./rules";
-import { parseMarkerJson } from "./parse-json";
+import { applyRules, schemeFromAi, type AiPoint } from "./rules.ts";
+import { parseMarkerJson } from "./parse-json.ts";
 
-const MODEL = process.env.ANTHROPIC_MODEL || "claude-sonnet-5-5";
+const MODEL = process.env.ANTHROPIC_MODEL || "claude-haiku-4-5-20251001";
 
 export type MarkInput = {
   question: Question | null; // null in "bring your own question" mode
