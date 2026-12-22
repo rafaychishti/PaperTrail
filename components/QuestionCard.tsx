@@ -4,6 +4,7 @@ import { ChevronDown, CircleCheck, CircleX, MessageCircle, PencilLine, RotateCcw
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import type { MarkResult, McqQuestion, Question, WrittenQuestion } from "@/lib/types";
+import { speak } from "@/lib/speak";
 import { setTutorContext } from "@/lib/tutor-context";
 import { AnswerBox, type Photo } from "./AnswerBox";
 import { MarkedResult } from "./MarkedResult";
@@ -61,7 +62,8 @@ function Mcq({ q, place, onDone }: Props<McqQuestion>) {
             <button key={i} type="button" onClick={() => pick(i)} aria-disabled={done} aria-pressed={i === picked}
               className={cx("flex min-h-[52px] items-center gap-3 rounded-lg border px-3 py-2.5 text-left transition-colors", correct ? "border-ok-line bg-ok-wash" : wrong ? "border-red-line bg-red-wash" : "border-line bg-paper", done ? "cursor-default" : "hover:border-link hover:bg-brand-faint", done && !correct && !wrong && "opacity-60")}>
               <span className="font-bold text-link">{"ABCD"[i]}.</span>
-              <span className="flex-1"><Md asInline>{o}</Md></span>
+              <span className="sr-only">{speak(o)}</span>
+              <span className="flex-1" aria-hidden><Md asInline>{o}</Md></span>
               {correct && <CircleCheck className="size-5 shrink-0 text-ok" aria-label="Correct answer" />}
               {wrong && <CircleX className="size-5 shrink-0 text-red" aria-label="Your answer, incorrect" />}
             </button>

@@ -60,7 +60,6 @@ An equation such as $x^4 - 5x^2 + 4 = 0$ is a quadratic in $x^2$. Let $u = x^2$ 
   ],
   cards: [
     [r`What is the turning point of $y = 2(x - 5)^2 + 3$?`, r`$(5, 3)$, a minimum`],
-    ["What does a zero discriminant tell you?", "One repeated root. A line and curve that meet this way are tangent."],
     [r`Solve $(x - 2)(x + 6) < 0$.`, r`$-6 < x < 2$`],
   ],
   questions: [
@@ -185,9 +184,7 @@ Changes inside the bracket act on $x$ and do the opposite of what you might expe
     r`Changes inside the bracket affect $x$, in reverse.`,
   ],
   cards: [
-    [r`Which graph line links $f$ and $f^{-1}$?`, r`They are reflections in $y = x$.`],
     [r`What does $y = f(x - 3)$ do?`, "Translates the graph 3 units to the right."],
-    ["When does an inverse exist?", "When the function is one-one on its domain."],
   ],
   questions: [
     {
@@ -300,7 +297,6 @@ If $|r| \ge 1$ there is no sum to infinity. When a question gives you two values
     r`$S_\infty = \frac{a}{1 - r}$, only when $|r| < 1$.`,
   ],
   cards: [
-    ["When does a geometric series have a sum to infinity?", r`When $|r| < 1$.`],
     [r`What is $\binom{6}{2}$?`, r`$15$`],
     ["How do you find the common ratio?", "Divide any term by the term before it."],
   ],
@@ -430,7 +426,6 @@ To find a tangent, get the gradient of the radius first, then use the negative r
   cards: [
     [r`Centre of $(x + 2)^2 + (y - 7)^2 = 16$?`, r`$(-2, 7)$, with radius $4$`],
     [r`Gradient perpendicular to $-\tfrac{4}{5}$?`, r`$\tfrac{5}{4}$`],
-    ["What is the angle between a tangent and a radius?", r`$90^\circ$ at the point of contact`],
   ],
   questions: [
     {

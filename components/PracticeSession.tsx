@@ -3,6 +3,7 @@
 import { ArrowLeft, ArrowRight, Clock } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { Question } from "@/lib/types";
+import { Generator } from "./Generator";
 import { ScoreCircle } from "./MarkedResult";
 import { QuestionCard } from "./QuestionCard";
 import { Button, ButtonLink, cx } from "./ui";
@@ -40,6 +41,9 @@ export function PracticeSession({ subject, subjectName, items, minutes }: { subj
   const score = Object.values(scores).reduce((n, s) => n + s.score, 0);
   const max = items.reduce((n, i) => n + i.question.marks, 0);
   const item = items[at];
+  // The topic with the lowest share of marks in this set, for "keep going".
+  const share = (topic: string) => { const mine = items.filter((i) => i.topic === topic); return mine.reduce((n, i) => n + (scores[i.question.id]?.score ?? 0), 0) / mine.reduce((n, i) => n + i.question.marks, 0); };
+  const weakest = items.reduce((a, b) => (share(b.topic) < share(a.topic) ? b : a));
   const last = at === items.length - 1;
 
   return (
@@ -78,6 +82,7 @@ export function PracticeSession({ subject, subjectName, items, minutes }: { subj
               );
             })}
           </ol>
+          <div className="mt-6"><Generator place={{ subject, topic: weakest.topic }} topicTitle={weakest.topicTitle} /></div>
           <div className="mt-6 flex flex-wrap gap-3"><ButtonLink href="/practice">Build another set</ButtonLink><ButtonLink href="/progress" variant="outline">See my progress</ButtonLink></div>
         </div>
       )}

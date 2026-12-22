@@ -8,6 +8,7 @@ import { parseMarkerJson } from "../lib/parse-json";
 import { pickBalanced } from "../lib/pick";
 import { applyRules, schemeFromAi } from "../lib/rules";
 import { AttemptSchema, MarkBody } from "../lib/schemas";
+import { speak } from "../lib/speak";
 import { byTopic, perDay, streak } from "../lib/stats";
 import type { Attempt, WrittenQuestion } from "../lib/types";
 
@@ -96,4 +97,16 @@ test("practice sets are balanced, repeatable and never repeat a question", () =>
   assert.equal(new Set(a).size, 6);
   assert.ok(a.includes(7));
   assert.equal(pickBalanced(groups, 50, 1).length, 7);
+});
+test("every answer option and flashcard can be read aloud, and options stay distinct", () => {
+  assert.equal(speak("$\\tfrac{3}{5}$"), "3 over 5");
+  assert.equal(speak("$-2 < x < 7$"), "minus 2 less than x less than 7");
+  assert.equal(speak("$\\pm 6$"), "plus or minus 6");
+  assert.equal(speak("\\$15"), "$15");
+  for (const { question: q } of allQuestions()) if (q.kind === "mcq") {
+    const spoken = q.options.map(speak);
+    assert.equal(new Set(spoken).size, 4, q.id);
+    spoken.forEach((o) => assert.ok(o && !/[\\{}]/.test(o), `${q.id}: ${o}`));
+  }
+  for (const s of SUBJECTS) for (const t of s.topics) for (const side of t.cards.flat()) assert.ok(!/[\\{}]/.test(speak(side)), side);
 });

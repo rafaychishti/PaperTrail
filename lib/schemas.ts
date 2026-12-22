@@ -32,6 +32,7 @@ export const GenerateBody = z.object({
   subject: z.string().max(60),
   topic: z.string().max(60),
   difficulty: z.enum(["easier", "standard", "harder"]),
+  kind: z.enum(["mcq", "written"]),
 });
 
 export const TutorBody = z.object({

@@ -18,10 +18,11 @@ export async function POST(req: Request) {
   const limited = await checkLimit(req, "generate");
   if (limited) return fail(limited, 429);
   try {
-    return NextResponse.json(await generateQuestion(found.subject, found.topic, data.difficulty));
+    const question = await generateQuestion(found.subject, found.topic, data.difficulty, data.kind);
+    return question ? NextResponse.json(question) : fail("That question didn't pass our check, so we didn't show it. Try again.", 502);
   } catch (err) {
     if (err instanceof AiError) return fail(err.message, 502);
     console.error("Question generation failed:", err);
-    return fail("That question didn't pass our checks. Try again.", 502);
+    return fail("We couldn't write a question just now. Try again.", 502);
   }
 }

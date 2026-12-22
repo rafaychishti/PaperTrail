@@ -4,8 +4,9 @@ import { aiDailyLimit } from "./env";
 import { adminClient, currentUser } from "./supabase";
 
 const DAY = 86_400;
-export const DAILY = { mark: 40, tutor: 80, generate: 20, report: 20 } as const;
+export const DAILY = { mark: 40, tutor: 80, generate: 30, report: 20 } as const;
 export type Action = keyof typeof DAILY;
+const COST: Record<Action, number> = { mark: 1, tutor: 1, generate: 2, report: 0 };
 
 // Fallback when Supabase isn't connected. Per server process, so it is a brake, not a guarantee.
 const memory = new Map<string, { count: number; resetAt: number }>();
@@ -41,7 +42,8 @@ export async function checkLimit(req: Request, action: Action): Promise<string |
 
   if (!(await take(`${action}:min:${who}`, 8, 60))) return "You're going a little fast. Wait a minute, then try again.";
   if (!(await take(`${action}:day:${who}`, DAILY[action], DAY))) return "You've reached today's limit for this. It resets within 24 hours.";
-  if (action !== "report" && !(await take("ai:day:all", aiDailyLimit(), DAY))) {
+  // A generated question is written, then checked, so it counts twice towards the site total.
+  for (let i = 0; i < COST[action]; i++) if (!(await take("ai:day:all", aiDailyLimit(), DAY))) {
     return "PaperTrail has reached its AI limit for today. You can still mark answers yourself.";
   }
   return null;

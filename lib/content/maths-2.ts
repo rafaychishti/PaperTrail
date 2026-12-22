@@ -52,7 +52,6 @@ Split the shape into sectors and triangles, and write each area separately befor
   ],
   cards: [
     [r`Convert $270^\circ$ to radians.`, r`$\frac{3\pi}{2}$`],
-    ["Perimeter of a sector?", r`$r\theta + 2r$`],
     [r`Chord length for angle $\theta$?`, r`$2r\sin\frac{\theta}{2}$`],
   ],
   questions: [

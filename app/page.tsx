@@ -20,7 +20,7 @@ const FEATURES = [
   { icon: Target, title: "Method marks count", text: "A slip in the arithmetic doesn't erase good method. You see which marks you kept and which you dropped." },
   { icon: Camera, title: "Photos of real working", text: "Write on paper as you would in the exam. Photos are used for marking and not kept by PaperTrail." },
   { icon: ShieldCheck, title: "A second check", text: "Fixed rules review the AI's marks. No quoted working means no mark, and accuracy marks need their method." },
-  { icon: Sparkles, title: "Fresh questions", text: "Finished a topic? Ask for a new question at an easier, standard or harder level." },
+  { icon: Sparkles, title: "Fresh questions", text: "Finished a topic? Get a new written or multiple-choice question at the level you choose. Each one is solved twice before you see it." },
   { icon: MessageCircle, title: "Help in context", text: "The tutor can see the question and your marks, so you don't have to explain it all again." },
   { icon: Layers, title: "Know your weak spots", text: "Progress by topic shows where your next hour of revision is worth most." },
 ];
