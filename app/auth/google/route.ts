@@ -1,24 +1,15 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { createAuthClient, safeReturnPath } from "@/lib/supabase-auth";
+import { safeReturnPath } from "@/lib/auth-utils";
+import { googleEnabled } from "@/lib/env";
+import { siteUrl, userClient } from "@/lib/supabase";
 
 export async function GET(request: NextRequest) {
-  const supabase = await createAuthClient();
-  if (!supabase) {
-    return NextResponse.redirect(new URL("/login?error=auth_unavailable", request.url));
-  }
-
-  const next = safeReturnPath(request.nextUrl.searchParams.get("next"));
-  const callbackUrl = new URL("/auth/callback", request.url);
-  callbackUrl.searchParams.set("next", next);
-
-  const { data, error } = await supabase.auth.signInWithOAuth({
-    provider: "google",
-    options: { redirectTo: callbackUrl.toString() },
-  });
-  if (error || !data.url) {
-    console.error("Google sign-in start failed", error?.message ?? "No authorization URL returned.");
-    return NextResponse.redirect(new URL("/login?error=provider_unavailable", request.url));
-  }
-
+  const base = await siteUrl();
+  const client = await userClient();
+  if (!client || !googleEnabled()) return NextResponse.redirect(new URL("/login?error=google", base));
+  const callback = new URL("/auth/callback", base);
+  callback.searchParams.set("next", safeReturnPath(request.nextUrl.searchParams.get("next"), "/progress"));
+  const { data, error } = await client.auth.signInWithOAuth({ provider: "google", options: { redirectTo: callback.toString() } });
+  if (error || !data.url) return NextResponse.redirect(new URL("/login?error=google", base));
   return NextResponse.redirect(data.url);
 }

@@ -1,52 +1,37 @@
-import type { Metadata, Viewport } from "next";
-import Link from "next/link";
+import "@fontsource-variable/roboto/wght.css";
+import "@fontsource/caveat/latin-600.css";
+import "katex/dist/katex.min.css";
 import "./globals.css";
-import { isDemo } from "@/lib/mode";
-import AuthControl from "@/components/AuthControl";
+import type { Metadata, Viewport } from "next";
+import type { ReactNode } from "react";
+import { Footer } from "@/components/Footer";
+import { Header } from "@/components/Header";
+import { SessionProvider } from "@/components/session";
+import { configuredSiteUrl } from "@/lib/env";
+
+const description = "Practise Cambridge-style AS & A Level questions and see exactly where each mark was won or lost. Free notes, AI marking and a tutor that explains.";
 
 export const metadata: Metadata = {
-  title: "PaperTrail AI",
-  description: "Mark your past-paper answers against the mark scheme, point by point.",
+  metadataBase: new URL(configuredSiteUrl() || "http://localhost:3000"),
+  title: { default: "PaperTrail: exam practice, marked point by point", template: "%s | PaperTrail" },
+  description,
+  openGraph: { type: "website", siteName: "PaperTrail", title: "PaperTrail: exam practice, marked point by point", description },
 };
-export const viewport: Viewport = { width: "device-width", initialScale: 1 };
-// Read keys at request time, so adding a key never needs a rebuild.
-export const dynamic = "force-dynamic";
+export const viewport: Viewport = { themeColor: [{ media: "(prefers-color-scheme: light)", color: "#fbf9f5" }, { media: "(prefers-color-scheme: dark)", color: "#12111c" }] };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+const theme = `(function(){var t;try{t=localStorage.getItem("papertrail.theme")}catch(e){}document.documentElement.dataset.theme=t||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")})()`;
+
+export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-        <link
-          rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Kalam:wght@400;700&display=swap"
-        />
-      </head>
-      <body className="min-h-screen">
-        {isDemo() && (
-          <div className="bg-ink px-4 py-2 text-center text-sm text-paper">
-            Demo mode: marking uses step checks, not AI. Add an OpenRouter or Anthropic key to switch on AI marking.
-          </div>
-        )}
-        <header className="border-b border-rule">
-          <nav className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3">
-            <Link href="/" className="flex items-baseline gap-1.5 text-lg font-bold">
-              PaperTrail <span className="hand text-xl text-red" aria-hidden>✓</span>
-            </Link>
-            <div className="flex flex-wrap items-center gap-4 text-[15px]">
-              <Link href="/" className="hover:text-red">Questions</Link>
-              <Link href="/practice/custom" className="hover:text-red">Your own question</Link>
-              <Link href="/progress" className="hover:text-red">Progress</Link>
-              <AuthControl />
-            </div>
-          </nav>
-        </header>
-        <main className="mx-auto max-w-5xl px-4 pb-20">{children}</main>
-        <footer className="mx-auto max-w-5xl px-4 pb-10 text-sm text-muted">
-          AI marking can be wrong. Treat it as a second opinion and check anything surprising with your teacher.
-          Google sign-in is optional and links progress to your account. Photos of your working are never stored.
-        </footer>
+    <html lang="en-GB" data-theme="light" data-scroll-behavior="smooth" suppressHydrationWarning>
+      <head><script dangerouslySetInnerHTML={{ __html: theme }} /></head>
+      <body>
+        <a href="#main" className="fixed top-2 left-2 z-50 -translate-y-20 rounded-full bg-brand px-5 py-3 font-bold text-white focus:translate-y-0">Skip to content</a>
+        <SessionProvider>
+          <Header />
+          <main id="main">{children}</main>
+          <Footer />
+        </SessionProvider>
       </body>
     </html>
   );

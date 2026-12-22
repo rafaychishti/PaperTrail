@@ -1,5 +1,5 @@
-import type { MarkResult } from "./types.ts";
-import type { AiPoint } from "./rules.ts";
+import type { MarkResult } from "./types";
+import type { AiPoint } from "./rules";
 
 export type Parsed = {
   points: AiPoint[];

@@ -1,34 +1,58 @@
-// Shared types for questions, mark schemes and marking results.
-
-/** Cambridge mark types:
- *  M = method mark (for a correct method, even with arithmetic slips)
- *  A = accuracy mark (correct answer; depends on the method mark before it)
- *  B = independent mark (a correct statement or result on its own)
- */
+/** Cambridge mark types.
+ *  M = method, A = accuracy (needs the method mark before it), B = independent. */
 export type MarkType = "M" | "A" | "B";
 
 export type MarkPoint = {
-  id: string; // e.g. "M1", "A1", "B1a" – unique within a question
+  id: string;
   type: MarkType;
   marks: number;
-  description: string; // what the examiner looks for
-  dependsOn?: string[]; // ids of M marks this A mark needs
-  followThrough?: boolean; // "ft": award if correct for the student's own earlier value
-  /** Demo mode only (no API key): working that earns this point. Each inner
-   *  list is one accepted form, and every piece in it must appear. Pieces are
-   *  compared after normalising (no spaces, lower case, x² → x^2, − → -). */
-  demoCues?: string[][];
+  description: string;
+  dependsOn?: string[];
+  followThrough?: boolean;
 };
 
-export type Question = {
+export type McqQuestion = {
+  kind: "mcq";
   id: string;
-  subject: string; // e.g. "Mathematics 9709"
-  paper: string; // e.g. "Pure Mathematics 1"
-  topic: string;
+  marks: 1;
   prompt: string;
-  totalMarks: number;
-  markScheme: MarkPoint[];
+  options: [string, string, string, string];
+  answer: 0 | 1 | 2 | 3;
+  solution: string;
+};
+
+export type WrittenQuestion = {
+  kind: "written";
+  id: string;
+  marks: number;
+  prompt: string;
+  scheme: MarkPoint[];
+  solution: string;
   commonErrors?: string[];
+};
+
+export type Question = McqQuestion | WrittenQuestion;
+
+export type Topic = {
+  slug: string;
+  title: string;
+  section: string;
+  blurb: string;
+  notes: string; // Markdown with $maths$; "## " headings build the contents list
+  summary: string[];
+  cards: [front: string, back: string][];
+  questions: Question[];
+};
+
+export type Subject = {
+  slug: string;
+  name: string;
+  code: string;
+  level: string;
+  paper: string;
+  blurb: string;
+  icon: "maths" | "economics" | "computing";
+  topics: Topic[];
 };
 
 export type PointResult = {
@@ -37,20 +61,32 @@ export type PointResult = {
   maxMarks: number;
   description: string;
   awarded: number;
-  evidence: string; // what in the student's answer earned (or failed) it
+  evidence: string;
   reason: string;
-  adjustedByRules?: string; // set when the rule check overrode the AI
+  adjustedByRules?: string;
 };
 
 export type MarkResult = {
-  questionId: string;
   score: number;
   maxScore: number;
   points: PointResult[];
   summary: string;
   nextStep: string;
   confidence: "high" | "medium" | "low";
-  readingIssues: string; // e.g. unclear handwriting in a photo
+  readingIssues: string;
   ruleAdjustments: number;
-  mode: "ai" | "demo"; // "demo" = keyword checks without the AI
+  mode: "ai" | "self";
+};
+
+/** One finished question, as kept in the browser and (when signed in) in Supabase. */
+export type Attempt = {
+  id: string;
+  questionId: string;
+  subject: string; // subject slug, or "custom"
+  topic: string; // topic slug, or "custom"
+  kind: "mcq" | "written";
+  mode: "auto" | "ai" | "self";
+  score: number;
+  maxScore: number;
+  createdAt: string; // ISO
 };

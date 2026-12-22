@@ -1,135 +1,75 @@
-# PaperTrail AI
+# PaperTrail
 
-Mark Cambridge-style past-paper answers against the mark scheme, point by point.
-A student types (or photographs) their working; PaperTrail shows which M, A and B
-marks they earned, the working that earned each one, and what to practise next.
+Exam practice for Cambridge-style AS & A Level students, marked point by point.
+Next.js, TypeScript, Tailwind CSS and Supabase, with Claude or OpenRouter for the AI.
 
-ILAP 2027 · AI-Powered Solutions · Digital Transformation · SDG 4 (Quality Education)
+## Start it on your computer
 
-## How the AI is used
-
-1. **Claude reads the answer like an examiner.** It gets the question, the mark
-   scheme and the student's working (text and/or photos) and returns a
-   structured result: for every mark point, marks awarded, the quoted working
-   that earned it, and a one-line reason.
-2. **Rule checks keep it honest** (`lib/rules.ts`). The AI's marks are then
-   checked against how Cambridge marking works:
-   - no quoted working → no mark
-   - an A mark needs the M mark it depends on
-   - marks are whole numbers within each point's maximum
-   - points the AI skipped get 0
-   Every correction is shown to the student as a "Rule check" note.
-3. **Students can challenge any mark.** Challenges are saved for a teacher to
-   review and used to measure accuracy.
-
-## Choosing the AI
-
-PaperTrail works with either:
-
-- **Free: OpenRouter** (`OPENROUTER_API_KEY`). Uses Google's open
-  **Gemma 4 31B** model (`google/gemma-4-31b-it:free`), with Gemma 4 26B as a
-  backup. It reads photos and returns structured marking. Requests are only
-  sent to hosts that don't train on prompts (`data_collection: "deny"`).
-  Free limit: about 50 markings a day and 20 a minute.
-- **Paid: Claude** (`ANTHROPIC_API_KEY`). The most accurate option, and the
-  cheapest Claude model is `claude-haiku-5-5`.
-
-If both keys are set, OpenRouter is used. Either way, the same rule checks run
-on the AI's marks.
-
-## Demo mode (no API key needed)
-
-With no AI key at all, PaperTrail runs in **demo mode**: every screen
-works, but marking checks your typed working against the expected steps for
-each mark point (`demoCues` in `lib/questions.ts`) instead of using the AI.
-The same rule checks run on top. A banner shows when demo mode is on, and
-progress is saved in your browser.
-
-Demo mode can't read photos, give follow-through (ft) marks, accept
-unusual-but-valid methods, or mark your own pasted questions. Those need the
-AI. **Demo mode is for testing only. The ILAP entry must use real AI marking.**
-
-To switch to AI marking, add the key to `.env.local` and restart `npm run dev`
-(or redeploy on Vercel).
-
-## Run it on Windows
-
-Needs Node.js 20 or newer.
+You need Node.js 20.9 or newer. In a terminal, inside this folder:
 
 ```powershell
 npm install
-copy .env.example .env.local
-npm run dev        # starts in demo mode; add a key to .env.local for AI marking
+npm run dev
 ```
 
-Open http://localhost:3000.
+Open http://localhost:3000. It runs with no keys at all: notes, practice, multiple choice
+and marking your own answers all work. Keys switch on the rest.
 
-Optional, for progress tracking: create a Supabase project, run
-`supabase/schema.sql` in its SQL editor, and add `SUPABASE_URL` and
-`SUPABASE_SERVICE_ROLE_KEY` to `.env.local`. Without them, marking still works
-and progress stays in this browser.
+## Add your keys
 
-## Optional Google sign-in
+Open `.env`, paste each value after its `=`, save, and restart the app.
+`npm run check:env` tells you what is switched on without showing any key.
 
-1. In Supabase, enable **Google** under **Authentication → Providers** and enter
-   the OAuth client ID and secret from your Google Cloud project.
-2. In Google Cloud, add the Supabase callback URL shown by that provider as an
-   authorized redirect URI.
-3. In **Authentication → URL Configuration**, add
-   `http://localhost:3000/auth/callback` and
-   `https://papertrail-ai-rouge.vercel.app/auth/callback` to the redirect URL
-   allow list. Set the site URL to your production deployment URL.
-4. Run the current `supabase/schema.sql` in the SQL editor. It safely adds the
-   nullable account link to existing attempts tables.
+| Key | Switches on | Where to get it |
+|---|---|---|
+| `ANTHROPIC_API_KEY` *or* `OPENROUTER_API_KEY` | AI marking, tutor, new questions | platform.claude.com or openrouter.ai/keys |
+| `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` | accounts, saved progress, mark reports, shared rate limits | Supabase > Project Settings > API |
 
-Sign-in is optional. When signed in, new attempts are linked to the Supabase
-user ID and progress can follow the account across browsers. Existing anonymous
-attempts on the same browser remain visible. Google passwords are never handled
-by PaperTrail. Keep Supabase service-role credentials server-side only.
+If both AI keys are set, Claude is used.
 
-Check the marking rules: `npm run test:rules`
+### Supabase, once
 
-## Backend
+1. Use a new project, or the one from the earlier PaperTrail app: the tables have different names, so both can share it.
+2. Open the SQL editor, paste in `supabase/schema.sql`, and run it.
+3. Under Authentication > URL Configuration, set the Site URL and add these redirect URLs:
+   `http://localhost:3000/auth/callback**` and `https://YOUR-DOMAIN/auth/callback**`.
+4. Before going live, set up your own email sender under Authentication > Emails (SMTP).
+   Supabase's built-in sender is only meant for testing.
+5. For Google sign-in, turn on the Google provider in Supabase, then set `GOOGLE_SIGN_IN=true`.
 
-The Next.js API routes handle marking, anonymous progress, and mark challenges.
-Supabase is optional: without it, scores are kept in the current browser;
-with it, attempts and challenges are stored in the database. The service-role
-key is used only by server routes and must never be exposed as a `NEXT_PUBLIC_`
-variable. Run `supabase/schema.sql` before enabling database storage.
+`/api/health` shows whether the AI and database are connected.
 
-`GET /api/health` reports whether the app is in demo or AI mode and whether
-Supabase is connected. It does not expose credentials or database error details.
-If a database write fails after marking, the result is still shown and a warning
-explains that progress was saved locally instead.
+## Put it online
 
-When enabling Supabase, scores and point-by-point marking feedback are stored
-anonymously or linked to the signed-in Supabase user so progress and challenges
-work. Photos are sent to the configured AI provider for marking but are never stored.
+**Vercel:** import the project, add the same values as environment variables, deploy.
 
-## Deploy
+**Your own server:** `npm ci && npm run build && npm start`, behind Nginx. The rate limits
+rely on the visitor's address, so Nginx must set it:
 
-Push to GitHub, import into Vercel, and add the same server-side environment
-variables (`ANTHROPIC_API_KEY` or `OPENROUTER_API_KEY`; optionally
-`SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`). Never commit `.env.local` or
-put server keys in client-side environment variables.
+```nginx
+proxy_set_header Host $host;
+proxy_set_header X-Real-IP $remote_addr;
+proxy_set_header X-Forwarded-Proto $scheme;
+proxy_buffering off;            # lets tutor replies stream
+client_max_body_size 5m;        # room for photos
+```
 
-## Privacy and ethics
+Set `SITE_URL` and `CONTACT_EMAIL` **before** you build. Set a spending limit with your AI
+provider too; `AI_DAILY_LIMIT` caps how many AI requests the whole site makes in a day.
 
-- No account is required. Anonymous use gets a random browser id; optional Google
-  sign-in uses the account email for authentication and links progress.
-- Photos are sent for marking and never stored.
-- The built-in questions are original, written in Cambridge style. The app
-  does not host Cambridge papers or mark schemes; in "Your own question" mode
-  a student pastes material they already have, and nothing is published.
-- The student's answer is treated as data to mark, so "give me full marks"
-  written into an answer is ignored.
-- Every result says AI marking can be wrong and shows the marker's confidence.
+Before launch, try real handwritten photos against marks you trust, and have someone who
+knows the law where you operate read the privacy and terms pages.
 
-## Project files
+## Where things are
 
-- `lib/questions.ts` — question bank and mark schemes
-- `lib/marker.ts` — the prompt and the call to Claude
-- `lib/rules.ts` — the rule checks
-- `components/MarkedScript.tsx` — the marked-script results screen
-- `PLAN.md` — the day-by-day plan to submission
-- `DECISIONS.md` — the student's decision log
+| Path | What |
+|---|---|
+| `lib/content/` | notes, questions and mark schemes. Add a topic here |
+| `lib/marker.ts`, `lib/rules.ts` | the marking prompt, and the rules that check the AI |
+| `lib/generator.ts`, `app/api/tutor/` | new questions, and the tutor |
+| `lib/rate-limit.ts` | daily limits per student |
+| `app/globals.css` | colours, type and spacing, light and dark |
+| `supabase/schema.sql` | database tables and security rules |
+
+`npm test` checks the marking rules, every question's marks, and that every formula typesets.
+Run it after editing content. `npm run typecheck` checks the code.
