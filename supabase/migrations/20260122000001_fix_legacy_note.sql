@@ -1,0 +1,9 @@
+-- M001: Legacy schema note
+--
+-- Bug #2 (DATA_AND_DOMAIN_SPEC §5): The legacy supabase/schema.sql line 19 had a
+-- redundant ALTER TABLE public.attempts ADD COLUMN IF NOT EXISTS user_id.
+-- The column was already defined in the CREATE TABLE statement above it.
+-- That redundancy is a no-op (guarded by IF NOT EXISTS) but must not be carried
+-- forward into new migration files.
+--
+-- This file exists for documentation continuity. No SQL action required.
