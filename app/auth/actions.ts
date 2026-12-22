@@ -5,7 +5,7 @@ import { z } from "zod";
 import { safeReturnPath } from "@/lib/auth-utils";
 import { siteUrl, userClient } from "@/lib/supabase";
 
-export type FormState = { error?: string; notice?: string; email?: string };
+export type FormState = { error?: string; notice?: string; email?: string; exists?: boolean };
 
 const Email = z.email("Enter a valid email address.");
 const Password = z.string().min(8, "Use at least 8 characters for your password.").max(72, "Use 72 characters or fewer.");
@@ -34,13 +34,16 @@ export async function register(_: FormState, form: FormData): Promise<FormState>
   const next = safeReturnPath(field(form, "next"), "/progress");
   const { data, error } = await client.auth.signUp({ ...checked.data, options: { emailRedirectTo: `${await siteUrl()}/auth/callback?next=${encodeURIComponent(next)}` } });
   if (error) {
+    if (error.code === "user_already_exists" || error.code === "email_exists") return { exists: true, email };
     console.error("Sign-up failed:", error.code, error.message);
     if (error.code === "weak_password") return { error: "Choose a stronger password.", email };
     if (error.status === 429) return { error: "Too many sign-ups right now. Try again in a few minutes.", email };
     return { error: "Your account couldn't be created. Check your details and try again.", email };
   }
   if (data.session) redirect(next);
-  return { notice: `We've sent a link to ${email}. Open it in this browser to finish. If you already have an account, sign in instead.` };
+  // Supabase reports a repeat sign-up as a success with no identities, and sends no email.
+  if (data.user && !data.user.identities?.length) return { exists: true, email };
+  return { notice: `We've sent a link to ${email}. Open it in this browser to finish. If it isn't there in a few minutes, check your spam folder.` };
 }
 
 export async function requestReset(_: FormState, form: FormData): Promise<FormState> {
