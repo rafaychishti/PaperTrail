@@ -110,6 +110,11 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Paste both the question and its mark scheme." }, { status: 400 });
   }
 
+  const assignmentId =
+    typeof body.assignmentId === "string" && /^[0-9a-f-]{36}$/.test(body.assignmentId)
+      ? body.assignmentId
+      : null;
+
   let user;
   try {
     user = await getAuthenticatedUser();
@@ -161,6 +166,7 @@ export async function POST(req: Request) {
         answer_text: answerText || null,
         had_photo: images.length > 0,
         result,
+        ...(assignmentId ? { assignment_id: assignmentId } : {}),
       })
       .select("id")
       .single();
@@ -171,6 +177,75 @@ export async function POST(req: Request) {
     attemptId = data?.id ?? null;
   } else {
     saveWarning = "Your answer was marked. Progress is saved in this browser on this device only.";
+  }
+
+  // Best-effort dual-write to ILAP submissions table for authenticated users.
+  // Failures are non-fatal — they don't affect the response or the attempts write.
+  if (supabase && user && attemptId) {
+    (async () => {
+      try {
+        const { data: sub } = await supabase
+          .from("submissions")
+          .insert({
+            student_id: user.id,
+            source: assignmentId ? "assignment" : "practice",
+            source_id: assignmentId ?? undefined,
+            total_score: result.score,
+            total_max_score: result.maxScore,
+          })
+          .select("id")
+          .single();
+
+        if (!sub) return;
+
+        const { data: sa } = await supabase
+          .from("submission_answers")
+          .insert({
+            submission_id: sub.id,
+            question_index: 0,
+            answer_text: answerText || null,
+            had_photo: images.length > 0,
+          })
+          .select("id")
+          .single();
+
+        if (!sa) return;
+
+        const { data: mr } = await supabase
+          .from("mark_results")
+          .insert({
+            submission_answer_id: sa.id,
+            score: result.score,
+            max_score: result.maxScore,
+            summary: result.summary,
+            next_step: result.nextStep,
+            confidence: result.confidence,
+            reading_issues: result.readingIssues,
+            rule_adjustments: result.ruleAdjustments,
+            mode: result.mode,
+          })
+          .select("id")
+          .single();
+
+        if (!mr) return;
+
+        await supabase.from("mark_point_results").insert(
+          result.points.map((p) => ({
+            mark_result_id: mr.id,
+            point_id: p.id,
+            type: p.type,
+            max_marks: p.maxMarks,
+            description: p.description,
+            awarded: p.awarded,
+            evidence: p.evidence,
+            reason: p.reason,
+            adjusted_by_rules: p.adjustedByRules ?? null,
+          }))
+        );
+      } catch (err) {
+        console.error("ILAP submissions dual-write failed", (err as Error).message);
+      }
+    })();
   }
 
   return NextResponse.json({

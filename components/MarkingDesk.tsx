@@ -7,7 +7,21 @@ import MarkedScript from "./MarkedScript";
 
 type Photo = { mediaType: "image/jpeg"; data: string; preview: string };
 
-export default function MarkingDesk({ questionId, demo = false }: { questionId: string; demo?: boolean }) {
+export default function MarkingDesk({
+  questionId,
+  demo = false,
+  assignmentId,
+  onResult,
+  onNext,
+  nextLabel,
+}: {
+  questionId: string;
+  demo?: boolean;
+  assignmentId?: string | null;
+  onResult?: (result: MarkResult, attemptId: string | null) => void;
+  onNext?: () => void;
+  nextLabel?: string;
+}) {
   const isCustom = questionId === "custom";
   const [customQuestion, setCustomQuestion] = useState("");
   const [customScheme, setCustomScheme] = useState("");
@@ -47,6 +61,7 @@ export default function MarkingDesk({ questionId, demo = false }: { questionId: 
           customQuestion,
           customMarkScheme: customScheme,
           anonId: getAnonId(),
+          ...(assignmentId ? { assignmentId } : {}),
         }),
       });
       const json = await res.json().catch(() => null);
@@ -58,6 +73,7 @@ export default function MarkingDesk({ questionId, demo = false }: { questionId: 
       if (!json.saved) {
         saveLocalAttempt({ question_id: json.result.questionId, topic: json.topic, score: json.result.score, max_score: json.result.maxScore });
       }
+      onResult?.(json.result, json.attemptId ?? null);
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -72,7 +88,7 @@ export default function MarkingDesk({ questionId, demo = false }: { questionId: 
   }
 
   if (result) {
-    return <MarkedScript result={result} answer={answer} photos={photos.map((p) => p.preview)} attemptId={attemptId} saveWarning={saveWarning} onRetry={tryAgain} />;
+    return <MarkedScript result={result} answer={answer} photos={photos.map((p) => p.preview)} attemptId={attemptId} saveWarning={saveWarning} onRetry={tryAgain} onNext={onNext} nextLabel={nextLabel} />;
   }
 
   const canSubmit = !busy && (answer.trim() || (!demo && photos.length)) && (!isCustom || (customQuestion.trim() && customScheme.trim()));

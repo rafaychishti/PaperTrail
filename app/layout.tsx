@@ -36,7 +36,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </Link>
             <div className="flex flex-wrap items-center gap-4 text-[15px]">
               <Link href="/" className="hover:text-red">Questions</Link>
-              <Link href="/practice/custom" className="hover:text-red">Your own question</Link>
+              <Link href="/practice/setup" className="hover:text-red">Practice</Link>
+              <Link href="/practice/custom" className="hover:text-red">Custom</Link>
               <Link href="/progress" className="hover:text-red">Progress</Link>
               <AuthControl />
             </div>

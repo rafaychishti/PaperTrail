@@ -1,13 +1,27 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-export async function proxy(request: NextRequest) {
-  const authCookie = request.cookies.getAll().some((cookie) => /^sb-.+-auth-token(?:\.\d+)?$/.test(cookie.name));
-  if (!authCookie) return NextResponse.next({ request });
+const PROTECTED = ["/dashboard", "/onboarding", "/teacher", "/admin", "/assignments"];
 
+export async function proxy(request: NextRequest) {
+  const { pathname } = request.nextUrl;
   const url = process.env.SUPABASE_URL;
   const key = process.env.SUPABASE_ANON_KEY;
-  if (!url || !key) return NextResponse.next({ request });
+
+  const isProtected = PROTECTED.some((p) => pathname === p || pathname.startsWith(p + "/"));
+
+  // Fast path: no auth config — allow public routes, block protected
+  if (!url || !key) {
+    if (isProtected) {
+      return NextResponse.redirect(new URL(`/login?next=${encodeURIComponent(pathname)}`, request.url));
+    }
+    return NextResponse.next({ request });
+  }
+
+  const authCookie = request.cookies.getAll().some((cookie) => /^sb-.+-auth-token(?:\.\d+)?$/.test(cookie.name));
+
+  // Fast path: no session cookie and not protected
+  if (!authCookie && !isProtected) return NextResponse.next({ request });
 
   let response = NextResponse.next({ request });
   const supabase = createServerClient(url, key, {
@@ -23,8 +37,13 @@ export async function proxy(request: NextRequest) {
     },
   });
 
-  const { error } = await supabase.auth.getUser();
+  const { data: { user }, error } = await supabase.auth.getUser();
   if (error) console.error("auth session refresh failed", error.message);
+
+  if (isProtected && !user) {
+    return NextResponse.redirect(new URL(`/login?next=${encodeURIComponent(pathname)}`, request.url));
+  }
+
   return response;
 }
 

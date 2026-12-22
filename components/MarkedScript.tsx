@@ -19,6 +19,8 @@ export default function MarkedScript({
   attemptId,
   saveWarning,
   onRetry,
+  onNext,
+  nextLabel = "Next question",
 }: {
   result: MarkResult;
   answer: string;
@@ -26,6 +28,8 @@ export default function MarkedScript({
   attemptId: string | null;
   saveWarning: string;
   onRetry: () => void;
+  onNext?: () => void;
+  nextLabel?: string;
 }) {
   const [flagged, setFlagged] = useState<Record<string, "sending" | "sent" | "error">>({});
   const lost = result.points.filter((p) => p.awarded < p.maxMarks);
@@ -121,15 +125,24 @@ export default function MarkedScript({
       </section>
 
       <div className="flex flex-wrap gap-3">
-        <button type="button" onClick={onRetry} className="rounded-md bg-ink px-5 py-3 font-bold text-paper">
+        {onNext && (
+          <button type="button" onClick={onNext} className="rounded-md bg-ink px-5 py-3 font-bold text-paper">
+            {nextLabel}
+          </button>
+        )}
+        <button type="button" onClick={onRetry} className={`rounded-md px-5 py-3 font-bold ${onNext ? "border border-ink/30 hover:border-red hover:text-red" : "bg-ink text-paper"}`}>
           Try this question again
         </button>
-        <Link href="/" className="rounded-md border border-ink/30 px-5 py-3 font-bold hover:border-red hover:text-red">
-          Pick another question
-        </Link>
-        <Link href="/progress" className="px-2 py-3 text-muted underline underline-offset-4 hover:text-red">
-          See your progress
-        </Link>
+        {!onNext && (
+          <>
+            <Link href="/" className="rounded-md border border-ink/30 px-5 py-3 font-bold hover:border-red hover:text-red">
+              Pick another question
+            </Link>
+            <Link href="/progress" className="px-2 py-3 text-muted underline underline-offset-4 hover:text-red">
+              See your progress
+            </Link>
+          </>
+        )}
       </div>
     </div>
   );

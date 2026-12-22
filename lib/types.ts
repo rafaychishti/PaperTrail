@@ -54,3 +54,43 @@ export type MarkResult = {
   ruleAdjustments: number;
   mode: "ai" | "demo"; // "demo" = keyword checks without the AI
 };
+
+// ILAP types
+
+export type UserRole = "student" | "teacher" | "admin";
+export type DailyGoal = "casual" | "regular" | "serious";
+
+export type Profile = {
+  userId: string;
+  displayName: string;
+  avatarUrl: string | null;
+  role: UserRole;
+  onboardingComplete: boolean;
+  dailyGoal: DailyGoal;
+  schoolId: string | null;
+};
+
+export type Subject = {
+  id: string;
+  name: string;
+  code: string;
+  examBoard: string;
+  level: string;
+  syllabusYear: number;
+};
+
+export type Chapter = {
+  id: string;
+  subjectId: string;
+  number: number;
+  name: string;
+  description: string | null;
+  topics: string[];
+};
+
+export type SessionResult = {
+  questionId: string;
+  question: Question;
+  result: MarkResult;
+  attemptId: string | null;
+};
