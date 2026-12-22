@@ -37,6 +37,12 @@ function TeacherAssignmentsIcon() {
 function CustomIcon() {
   return <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5} className="h-5 w-5"><path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" /></svg>;
 }
+function BookmarkIcon() {
+  return <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5} className="h-5 w-5"><path strokeLinecap="round" strokeLinejoin="round" d="M17.593 3.322c1.1.128 1.907 1.077 1.907 2.185V21L12 17.25 4.5 21V5.507c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0 1 11.186 0Z" /></svg>;
+}
+function StudentsIcon() {
+  return <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5} className="h-5 w-5"><path strokeLinecap="round" strokeLinejoin="round" d="M15 19.128a9.38 9.38 0 0 0 2.625.372 9.337 9.337 0 0 0 4.121-.952 4.125 4.125 0 0 0-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 0 1 8.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0 1 11.964-3.07M12 6.375a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0Zm8.25 2.25a2.625 2.625 0 1 1-5.25 0 2.625 2.625 0 0 1 5.25 0Z" /></svg>;
+}
 
 export default async function Sidebar() {
   let isAuthenticated = false;
@@ -91,6 +97,7 @@ export default async function Sidebar() {
             <SideNavItem href="/assignments" icon={<AssignmentsIcon />} label="Assignments" dark />
             <SideNavItem href="/history" icon={<HistoryIcon />} label="History" matchPrefix="/history" dark />
             <SideNavItem href="/progress" icon={<ReportsIcon />} label="Reports" matchPrefix="/progress" dark />
+            <SideNavItem href="/bookmarks" icon={<BookmarkIcon />} label="Bookmarks" matchPrefix="/bookmarks" dark />
           </>
         )}
         <SideNavItem href="/practice/custom" icon={<CustomIcon />} label="Custom marking" dark />
@@ -103,6 +110,7 @@ export default async function Sidebar() {
             </div>
             <SideNavItem href="/teacher/flags" icon={<FlagIcon />} label="Flags queue" matchPrefix="/teacher/flags" dark />
             <SideNavItem href="/teacher/assignments" icon={<TeacherAssignmentsIcon />} label="Assignments" matchPrefix="/teacher/assignments" dark />
+            <SideNavItem href="/teacher/students" icon={<StudentsIcon />} label="Students" matchPrefix="/teacher/students" dark />
           </>
         )}
       </nav>

@@ -50,6 +50,12 @@ export default async function TeacherLayout({ children }: { children: React.Reac
         >
           Assignments
         </Link>
+        <Link
+          href="/teacher/students"
+          className="rounded-md px-3 py-1.5 font-medium text-ink hover:bg-brand-wash hover:text-brand"
+        >
+          Students
+        </Link>
       </nav>
       {children}
     </div>

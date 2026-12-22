@@ -4,12 +4,44 @@ import { QUESTIONS } from "@/lib/questions";
 export default function Home() {
   const subjects = Array.from(new Set(QUESTIONS.map((q) => `${q.subject} · ${q.paper}`)));
 
+  const features = [
+    {
+      icon: "🎯",
+      title: "Point-by-point marking",
+      body: "Every mark in the official Cambridge scheme is checked individually. You see which evidence earned each mark and why.",
+    },
+    {
+      icon: "📈",
+      title: "Track your progress",
+      body: "Score trends, topic breakdowns, streak tracking, and XP levels — see exactly how you're improving over time.",
+    },
+    {
+      icon: "📚",
+      title: "Built-in study notes",
+      body: "Full chapter notes, condensed summaries, and flashcard sets for Cambridge 9709 Pure Maths 1 — all in one place.",
+    },
+    {
+      icon: "✨",
+      title: "AI Tutor",
+      body: "Ask any Cambridge Maths question. The AI tutor knows your past performance and explains concepts at your level.",
+    },
+    {
+      icon: "🔁",
+      title: "Fix Mistakes",
+      body: "After each session, re-attempt incorrect questions immediately for bonus XP. Targeted repetition that actually works.",
+    },
+    {
+      icon: "👩‍🏫",
+      title: "Teacher assignments",
+      body: "Teachers can set targeted question sets for students. Auto-marking means no manual grading.",
+    },
+  ];
+
   return (
     <>
       {/* Navy hero */}
       <section className="-mx-4 -mt-6 overflow-hidden rounded-b-2xl bg-navy px-6 py-14 lg:-mx-8 lg:py-20">
         <div className="mx-auto max-w-5xl">
-          {/* Eyebrow badge */}
           <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-sm font-medium text-navy-accent">
             <span className="h-1.5 w-1.5 rounded-full bg-gold" />
             Cambridge A-Level · AI Marking
@@ -27,7 +59,7 @@ export default function Home() {
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
                 <Link
-                  href={`/practice/${QUESTIONS[0].id}`}
+                  href="/practice/setup"
                   className="rounded-full bg-brand px-6 py-3 text-sm font-bold text-white shadow-[0_10px_30px_rgba(100,85,245,.5)] transition-colors hover:bg-brand-dark"
                 >
                   Start Practising Free →
@@ -44,7 +76,6 @@ export default function Home() {
               </p>
             </div>
 
-            {/* Product mock-up */}
             <figure
               aria-label="Example of a marked answer"
               className="ruled rounded-2xl border border-white/10 bg-white/5 px-5 py-5 shadow-[0_30px_80px_rgba(0,0,0,.55)] backdrop-blur-sm"
@@ -73,11 +104,27 @@ export default function Home() {
         </div>
       </section>
 
-      {/* How it works — coloured step cards */}
-      <section className="mt-14 lg:mt-20">
-        <h2 className="mb-6 text-[2rem] font-extrabold tracking-tight text-ink lg:text-[3rem]">
-          How It Works
-        </h2>
+      {/* Stats bar */}
+      <section className="mt-10 rounded-2xl border border-rule bg-sheet">
+        <div className="grid divide-y divide-rule sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+          {[
+            { value: `${QUESTIONS.length}+`, label: "Past-paper questions" },
+            { value: "9709", label: "Cambridge A-Level Maths" },
+            { value: "AI", label: "Mark-scheme checking" },
+            { value: "Free", label: "No subscription needed" },
+          ].map((s) => (
+            <div key={s.label} className="px-6 py-5 text-center">
+              <p className="text-2xl font-extrabold text-brand">{s.value}</p>
+              <p className="mt-0.5 text-xs text-muted">{s.label}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* How it works */}
+      <section className="mt-16">
+        <h2 className="mb-2 text-[2rem] font-extrabold tracking-tight text-ink">How It Works</h2>
+        <p className="mb-8 text-muted">Three steps from question to feedback.</p>
         <div className="grid gap-5 sm:grid-cols-3">
           {[
             {
@@ -113,9 +160,27 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Closing CTA band */}
-      <section className="-mx-4 mt-16 overflow-hidden rounded-2xl bg-navy px-6 py-14 text-center lg:-mx-8">
-        <h2 className="text-3xl font-extrabold tracking-tight text-white lg:text-4xl">
+      {/* Features grid */}
+      <section className="mt-20">
+        <div className="mb-2 text-xs font-semibold uppercase tracking-widest text-brand">Everything you need</div>
+        <h2 className="mb-8 text-[2rem] font-extrabold tracking-tight text-ink">
+          More than just a mark checker
+        </h2>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {features.map((f) => (
+            <div key={f.title} className="rounded-2xl border border-rule bg-sheet p-5 shadow-sm">
+              <span className="text-2xl">{f.icon}</span>
+              <h3 className="mt-3 font-bold text-ink">{f.title}</h3>
+              <p className="mt-1.5 text-sm leading-relaxed text-muted">{f.body}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* CTA band */}
+      <section className="-mx-4 mt-20 overflow-hidden rounded-2xl bg-navy px-6 py-14 text-center lg:-mx-8">
+        <p className="text-xs font-semibold uppercase tracking-widest text-navy-accent">Get started today</p>
+        <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-white lg:text-4xl">
           Ready to Ace Your Exams?
         </h2>
         <p className="mx-auto mt-4 max-w-xl text-base text-white/70">
@@ -124,7 +189,7 @@ export default function Home() {
         </p>
         <div className="mt-8 flex flex-wrap justify-center gap-4">
           <Link
-            href={`/practice/${QUESTIONS[0].id}`}
+            href="/practice/setup"
             className="rounded-full bg-brand px-7 py-3.5 font-bold text-white shadow-[0_10px_30px_rgba(100,85,245,.5)] transition-colors hover:bg-brand-dark"
           >
             Start Practising Now →
@@ -149,13 +214,9 @@ export default function Home() {
           </p>
         </div>
 
-        {/* Info pills */}
         <div className="mb-5 flex flex-wrap gap-2">
           {[`${QUESTIONS.length} questions`, "Free, no account", "AI marked"].map((label) => (
-            <span
-              key={label}
-              className="rounded-full bg-brand-wash px-4 py-1 text-sm font-medium text-ink"
-            >
+            <span key={label} className="rounded-full bg-brand-wash px-4 py-1 text-sm font-medium text-ink">
               {label}
             </span>
           ))}
