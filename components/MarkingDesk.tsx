@@ -136,7 +136,7 @@ export default function MarkingDesk({
         <input ref={fileRef} type="file" accept="image/*" capture="environment" multiple className="sr-only" id="photo"
           onChange={(e) => addPhotos(e.target.files)} disabled={demo || photos.length >= 2} />
         <label htmlFor="photo"
-          className={`cursor-pointer rounded-md border border-ink/30 px-4 py-2.5 text-[15px] hover:border-red hover:text-red ${demo || photos.length >= 2 ? "pointer-events-none opacity-40" : ""}`}>
+          className={`cursor-pointer rounded-lg border border-rule px-4 py-2.5 text-[15px] transition-colors hover:border-brand hover:text-brand ${demo || photos.length >= 2 ? "pointer-events-none opacity-40" : ""}`}>
           Add a photo of your working
         </label>
         {photos.map((p, i) => (

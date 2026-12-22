@@ -126,19 +126,37 @@ export default function MarkedScript({
 
       <div className="flex flex-wrap gap-3">
         {onNext && (
-          <button type="button" onClick={onNext} className="rounded-md bg-ink px-5 py-3 font-bold text-paper">
+          <button
+            type="button"
+            onClick={onNext}
+            className="rounded-lg bg-ink px-5 py-3 font-bold text-paper transition-opacity hover:opacity-90"
+          >
             {nextLabel}
           </button>
         )}
-        <button type="button" onClick={onRetry} className={`rounded-md px-5 py-3 font-bold ${onNext ? "border border-ink/30 hover:border-red hover:text-red" : "bg-ink text-paper"}`}>
+        <button
+          type="button"
+          onClick={onRetry}
+          className={`rounded-lg px-5 py-3 font-bold transition-colors ${
+            onNext
+              ? "border border-rule hover:border-brand hover:text-brand"
+              : "bg-ink text-paper hover:opacity-90"
+          }`}
+        >
           Try this question again
         </button>
         {!onNext && (
           <>
-            <Link href="/" className="rounded-md border border-ink/30 px-5 py-3 font-bold hover:border-red hover:text-red">
+            <Link
+              href="/"
+              className="rounded-lg border border-rule px-5 py-3 font-bold transition-colors hover:border-brand hover:text-brand"
+            >
               Pick another question
             </Link>
-            <Link href="/progress" className="px-2 py-3 text-muted underline underline-offset-4 hover:text-red">
+            <Link
+              href="/progress"
+              className="px-2 py-3 text-muted underline underline-offset-4 hover:text-brand"
+            >
               See your progress
             </Link>
           </>

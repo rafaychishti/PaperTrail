@@ -54,10 +54,16 @@ export default function SetupForm({
   return (
     <div className="mt-8">
       <div className="mb-4 flex items-center gap-4 text-sm">
-        <button onClick={selectAll} className="font-bold underline underline-offset-4 hover:text-red">
+        <button
+          onClick={selectAll}
+          className="font-semibold text-brand underline underline-offset-4 hover:text-brand-dark"
+        >
           Select all
         </button>
-        <button onClick={clearAll} className="text-muted underline underline-offset-4 hover:text-ink">
+        <button
+          onClick={clearAll}
+          className="text-muted underline underline-offset-4 hover:text-ink"
+        >
           Clear
         </button>
       </div>
@@ -70,20 +76,21 @@ export default function SetupForm({
           return (
             <label
               key={topic}
-              className={`flex cursor-pointer items-start gap-3 rounded-md border p-4 transition-colors hover:bg-wash ${
-                checked ? "border-ink bg-wash" : "border-rule bg-sheet"
+              className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 transition-colors hover:bg-brand-wash hover:border-brand ${
+                checked ? "border-brand bg-brand-wash" : "border-rule bg-sheet"
               }`}
             >
               <input
                 type="checkbox"
                 checked={checked}
                 onChange={() => toggle(topic)}
-                className="mt-1"
+                className="mt-1 accent-brand"
               />
               <div>
-                <p className="font-bold">{topic}</p>
+                <p className="font-bold text-ink">{topic}</p>
                 <p className="text-sm text-muted">
-                  {qs.length} question{qs.length !== 1 ? "s" : ""} · {marks} mark{marks !== 1 ? "s" : ""}
+                  {qs.length} question{qs.length !== 1 ? "s" : ""} · {marks} mark
+                  {marks !== 1 ? "s" : ""}
                 </p>
               </div>
             </label>
@@ -95,9 +102,9 @@ export default function SetupForm({
         <button
           onClick={startSession}
           disabled={totalQuestions === 0}
-          className="rounded-md bg-ink px-6 py-3 font-bold text-paper hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+          className="rounded-full bg-brand px-7 py-3 font-bold text-white shadow-[0_10px_30px_rgba(100,85,245,.35)] transition-colors hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none"
         >
-          Start session
+          Start session →
         </button>
         {totalQuestions > 0 && (
           <p className="text-sm text-muted">

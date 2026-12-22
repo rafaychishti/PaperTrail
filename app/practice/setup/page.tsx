@@ -10,11 +10,13 @@ export default function PracticeSetupPage() {
   }
 
   return (
-    <section className="mx-auto max-w-2xl py-12">
-      <h1 className="text-3xl font-bold">Start a practice session</h1>
-      <p className="mt-2 text-muted">Choose the topics you want to practise. We&apos;ll queue the questions in order.</p>
-
+    <div className="max-w-2xl">
+      <p className="text-xs font-semibold uppercase tracking-widest text-brand">Practice</p>
+      <h1 className="mt-1 text-3xl font-extrabold tracking-tight text-ink">Start a practice session</h1>
+      <p className="mt-2 text-muted">
+        Choose the topics you want to practise. We&apos;ll queue the questions in order.
+      </p>
       <SetupForm topics={topics} questionsByTopic={questionsByTopic} />
-    </section>
+    </div>
   );
 }

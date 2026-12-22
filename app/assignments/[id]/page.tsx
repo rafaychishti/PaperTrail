@@ -72,8 +72,8 @@ export default async function AssignmentDetailPage({ params }: { params: Promise
         : "Start assignment →";
 
   return (
-    <section className="mx-auto max-w-2xl py-12">
-      <Link href="/assignments" className="text-sm text-muted hover:text-red">
+    <div className="max-w-2xl">
+      <Link href="/assignments" className="inline-flex items-center gap-1 text-sm text-muted hover:text-brand">
         ← All assignments
       </Link>
 
@@ -81,34 +81,41 @@ export default async function AssignmentDetailPage({ params }: { params: Promise
       {a.description && <p className="mt-2 text-muted">{a.description}</p>}
 
       <div className="mt-4 flex flex-wrap items-center gap-3 text-sm">
-        <span className="text-muted">{questions.length} question{questions.length !== 1 ? "s" : ""}</span>
+        <span className="text-muted">
+          {questions.length} question{questions.length !== 1 ? "s" : ""}
+        </span>
         <span className="text-muted">·</span>
         <span className="text-muted">{totalMarks} marks</span>
         {dueStr && (
           <>
             <span className="text-muted">·</span>
             <span className={isOverdue ? "font-bold text-red" : "text-muted"}>
-              Due {dueStr}{isOverdue ? " — overdue" : ""}
+              Due {dueStr}
+              {isOverdue ? " — overdue" : ""}
             </span>
           </>
         )}
         <span
-          className={`rounded px-1.5 py-0.5 text-xs font-bold ${
+          className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
             status === "completed"
-              ? "bg-ok/10 text-ok"
+              ? "bg-ok-wash text-ok"
               : status === "in_progress"
-                ? "border border-ink/30 text-ink"
+                ? "bg-brand-wash text-brand"
                 : "bg-rule text-muted"
           }`}
         >
-          {status === "completed" ? "Completed" : status === "in_progress" ? "In progress" : "Not started"}
+          {status === "completed"
+            ? "Completed"
+            : status === "in_progress"
+              ? "In progress"
+              : "Not started"}
         </span>
       </div>
 
       {status === "in_progress" && (
         <p className="mt-3 text-sm text-muted">
-          You&apos;ve answered {covered.size} of {qIds.length} question{qIds.length !== 1 ? "s" : ""}.
-          {remaining.length > 0 ? ` ${remaining.length} remaining.` : ""}
+          You&apos;ve answered {covered.size} of {qIds.length} question
+          {qIds.length !== 1 ? "s" : ""}.{remaining.length > 0 ? ` ${remaining.length} remaining.` : ""}
         </p>
       )}
       {status === "completed" && (
@@ -119,7 +126,7 @@ export default async function AssignmentDetailPage({ params }: { params: Promise
 
       <Link
         href={sessionUrl}
-        className="mt-6 inline-block rounded-md bg-red px-6 py-3 font-bold text-paper hover:opacity-90"
+        className="mt-6 inline-block rounded-lg bg-ink px-6 py-3 font-bold text-paper transition-opacity hover:opacity-90"
       >
         {buttonLabel}
       </Link>
@@ -132,7 +139,7 @@ export default async function AssignmentDetailPage({ params }: { params: Promise
             return (
               <li
                 key={q.id}
-                className={`rounded-lg border p-4 ${done ? "border-ok/30 bg-ok/5" : "border-rule bg-sheet"}`}
+                className={`rounded-xl border p-4 ${done ? "border-ok/30 bg-ok-wash/50" : "border-rule bg-sheet"}`}
               >
                 <div className="flex items-baseline justify-between gap-2">
                   <div className="flex items-baseline gap-2">
@@ -142,7 +149,11 @@ export default async function AssignmentDetailPage({ params }: { params: Promise
                   </div>
                   <div className="flex shrink-0 items-center gap-2">
                     <span className="text-sm text-muted">[{q.question!.totalMarks} marks]</span>
-                    {done && <span className="text-xs font-bold text-ok">✓ done</span>}
+                    {done && (
+                      <span className="rounded-full bg-ok-wash px-2 py-0.5 text-xs font-semibold text-ok">
+                        Done
+                      </span>
+                    )}
                   </div>
                 </div>
                 <p className="mt-2 line-clamp-2 text-sm text-muted">{q.question!.prompt}</p>
@@ -151,6 +162,6 @@ export default async function AssignmentDetailPage({ params }: { params: Promise
           })}
         </ol>
       </div>
-    </section>
+    </div>
   );
 }

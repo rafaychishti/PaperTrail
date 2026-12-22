@@ -23,13 +23,13 @@ function statusFor(questionIds: string[], covered: Set<string>): AssignmentStatu
 function StatusBadge({ status }: { status: AssignmentStatus }) {
   const cls =
     status === "completed"
-      ? "bg-ok/10 text-ok"
+      ? "bg-ok-wash text-ok"
       : status === "in_progress"
-        ? "border border-ink/30 text-ink"
+        ? "bg-brand-wash text-brand"
         : "bg-rule text-muted";
   const label =
     status === "completed" ? "Completed" : status === "in_progress" ? "In progress" : "Not started";
-  return <span className={`rounded px-1.5 py-0.5 text-xs font-bold ${cls}`}>{label}</span>;
+  return <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${cls}`}>{label}</span>;
 }
 
 export default async function AssignmentsPage() {
@@ -74,20 +74,29 @@ export default async function AssignmentsPage() {
   }
 
   return (
-    <section className="mx-auto max-w-2xl py-12">
-      <h1 className="text-3xl font-bold">Assignments</h1>
-      <p className="mt-2 text-muted">Work through these sets and get instant AI feedback on each question.</p>
+    <div className="max-w-2xl">
+      <p className="text-xs font-semibold uppercase tracking-widest text-brand">Assignments</p>
+      <h1 className="mt-1 text-3xl font-extrabold tracking-tight text-ink">Your assignments</h1>
+      <p className="mt-2 text-muted">
+        Work through these sets and get instant AI feedback on each question.
+      </p>
 
       {assignments.length === 0 ? (
-        <p className="mt-10 text-muted">
-          No active assignments at the moment. Check back later or{" "}
-          <Link href="/practice/setup" className="underline underline-offset-4 hover:text-red">
-            start a free practice session
-          </Link>
-          .
-        </p>
+        <div className="mt-10 rounded-xl border border-rule bg-sheet px-6 py-10 text-center">
+          <p className="font-medium text-ink">No active assignments yet.</p>
+          <p className="mt-1 text-sm text-muted">
+            Check back later, or{" "}
+            <Link
+              href="/practice/setup"
+              className="font-medium underline underline-offset-4 hover:text-brand"
+            >
+              start a free practice session
+            </Link>
+            .
+          </p>
+        </div>
       ) : (
-        <ul className="mt-8 flex flex-col gap-4">
+        <ul className="mt-8 flex flex-col gap-3">
           {assignments.map((a) => {
             const status = statusMap[a.id] ?? "not_started";
             const dueStr = a.due_date
@@ -102,10 +111,12 @@ export default async function AssignmentsPage() {
               <li key={a.id}>
                 <Link
                   href={`/assignments/${a.id}`}
-                  className="group flex flex-col gap-2 rounded-lg border border-rule bg-sheet p-5 hover:border-ink hover:shadow-sm"
+                  className="group flex flex-col gap-2 rounded-2xl border border-rule bg-sheet p-5 transition-all hover:border-brand hover:shadow-md"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-bold group-hover:text-red">{a.title}</span>
+                    <span className="font-bold text-ink transition-colors group-hover:text-brand">
+                      {a.title}
+                    </span>
                     <div className="flex items-center gap-2">
                       <span className="text-xs text-muted">
                         {a.question_ids.length} question{a.question_ids.length !== 1 ? "s" : ""}
@@ -115,7 +126,7 @@ export default async function AssignmentsPage() {
                   </div>
                   {a.description && <p className="text-sm text-muted">{a.description}</p>}
                   {dueStr && (
-                    <p className={`text-xs ${isOverdue ? "font-bold text-red" : "text-muted"}`}>
+                    <p className={`text-xs font-medium ${isOverdue ? "text-red" : "text-muted"}`}>
                       Due {dueStr}
                       {isOverdue ? " — overdue" : ""}
                     </p>
@@ -126,12 +137,6 @@ export default async function AssignmentsPage() {
           })}
         </ul>
       )}
-
-      <div className="mt-10 border-t border-rule pt-6">
-        <Link href="/dashboard" className="text-sm text-muted hover:text-red">
-          ← Back to dashboard
-        </Link>
-      </div>
-    </section>
+    </div>
   );
 }

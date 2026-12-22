@@ -91,14 +91,32 @@ export default function ProgressPage() {
     void loadProgress();
   }, []);
 
-  if (attempts === null) return <p className="py-10 text-muted">Loading your progress…</p>;
+  if (attempts === null) {
+    return (
+      <div className="max-w-3xl py-10">
+        <div className="h-8 w-48 animate-pulse rounded bg-rule" />
+        <div className="mt-6 grid grid-cols-3 gap-4">
+          {[1, 2, 3].map((i) => (
+            <div key={i} className="h-20 animate-pulse rounded-xl bg-rule" />
+          ))}
+        </div>
+      </div>
+    );
+  }
 
   if (attempts.length === 0) {
     return (
-      <div className="py-10">
+      <div className="max-w-3xl py-10">
         <h1 className="text-3xl font-bold">Your progress</h1>
-        <p className="mt-3 text-muted">{note || "Answer a question and your marks will appear here, topic by topic."}</p>
-        <Link href="/" className="mt-6 inline-block rounded-md bg-ink px-5 py-3 font-bold text-paper">Pick a question</Link>
+        <p className="mt-3 text-muted">
+          {note || "Answer a question and your marks will appear here, topic by topic."}
+        </p>
+        <Link
+          href="/"
+          className="mt-6 inline-block rounded-lg bg-ink px-5 py-3 font-bold text-paper transition-opacity hover:opacity-90"
+        >
+          Pick a question
+        </Link>
       </div>
     );
   }
@@ -132,29 +150,30 @@ export default function ProgressPage() {
   const recent = [...attempts].reverse().slice(0, 10);
 
   return (
-    <div className="py-10">
-      <h1 className="text-3xl font-bold">Your progress</h1>
+    <div className="max-w-3xl">
+      <p className="text-xs font-semibold uppercase tracking-widest text-brand">Progress</p>
+      <h1 className="mt-1 text-3xl font-extrabold tracking-tight text-ink">Your progress</h1>
       {note && <p className="mt-2 text-sm text-muted">{note}</p>}
 
       {/* Summary stats bar */}
-      <div className="mt-6 grid grid-cols-3 gap-4 rounded-lg border border-rule bg-wash p-4">
-        <div className="text-center">
-          <p className="text-2xl font-bold tabular-nums">{totalAttempts}</p>
-          <p className="mt-0.5 text-sm text-muted">total answers</p>
+      <div className="mt-6 grid grid-cols-3 gap-4">
+        <div className="rounded-2xl border border-rule bg-sheet px-4 py-5 text-center shadow-sm">
+          <p className="text-3xl font-extrabold tabular-nums text-ink">{totalAttempts}</p>
+          <p className="mt-1 text-sm text-muted">total answers</p>
         </div>
-        <div className="text-center">
-          <p className="text-2xl font-bold tabular-nums">{avgScore}%</p>
-          <p className="mt-0.5 text-sm text-muted">average score</p>
+        <div className="rounded-2xl border border-rule bg-sheet px-4 py-5 text-center shadow-sm">
+          <p className="text-3xl font-extrabold tabular-nums text-brand">{avgScore}%</p>
+          <p className="mt-1 text-sm text-muted">average score</p>
         </div>
-        <div className="text-center">
-          <p className="hand text-2xl font-bold tabular-nums text-red">{streak}</p>
-          <p className="mt-0.5 text-sm text-muted">{streak === 1 ? "day streak" : "day streak"}</p>
+        <div className="rounded-2xl border border-rule bg-sheet px-4 py-5 text-center shadow-sm">
+          <p className="hand text-3xl font-extrabold tabular-nums text-gold">{streak}</p>
+          <p className="mt-1 text-sm text-muted">day streak 🔥</p>
         </div>
       </div>
 
       {/* Score trend chart */}
       <section className="mt-8" aria-labelledby="trend">
-        <h2 id="trend" className="font-bold">Score on each attempt</h2>
+        <h2 id="trend" className="text-lg font-bold tracking-tight">Score on each attempt</h2>
         <svg viewBox={`0 0 ${W} ${H}`} className="mt-2 w-full max-w-3xl" role="img" aria-label={`Scores from ${pct(attempts[0])}% to ${pct(attempts[attempts.length - 1])}%`}>
           {[0, 50, 100].map((v) => {
             const y = H - pad - (v / 100) * (H - 2 * pad);
@@ -175,13 +194,20 @@ export default function ProgressPage() {
         <h2 id="topics" className="border-b-2 border-ink pb-2 font-bold">By topic</h2>
         <ul>
           {topics.map((t) => (
-            <li key={t.topic} className="grid grid-cols-[9rem_1fr_7rem] items-center gap-4 border-b border-rule py-3 sm:grid-cols-[12rem_1fr_8rem]">
+            <li
+              key={t.topic}
+              className="grid grid-cols-[9rem_1fr_7rem] items-center gap-4 border-b border-rule py-3 sm:grid-cols-[12rem_1fr_8rem]"
+            >
               <span className="font-bold">{t.topic}</span>
-              <span className="h-2.5 rounded-full bg-wash" aria-hidden>
-                <span className="block h-full rounded-full bg-red" style={{ width: `${Math.max(3, t.latest)}%` }} />
+              <span className="h-2 rounded-full bg-wash" aria-hidden>
+                <span
+                  className="block h-full rounded-full bg-brand transition-[width]"
+                  style={{ width: `${Math.max(3, t.latest)}%` }}
+                />
               </span>
               <span className="text-right text-[15px] tabular-nums">
-                {t.latest}%{t.count > 1 && <span className="text-muted"> (from {t.first}%)</span>}
+                {t.latest}%
+                {t.count > 1 && <span className="text-muted"> (from {t.first}%)</span>}
               </span>
             </li>
           ))}

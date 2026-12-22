@@ -1,44 +1,84 @@
 @import "tailwindcss";
 
-/* PaperTrail — an exam script with an examiner's red pen.
-   Paper, ink, ruled lines, the red margin line, and red marks. */
+/* PaperTrail — Thinka-inspired design system.
+   Warm cream base, violet accent for actions, navy for hero bands.
+   Red is reserved exclusively for examiner marks and scoring. */
 :root {
-  --paper: #fafbfd;
+  --paper: #fbf9f5;
   --sheet: #ffffff;
-  --ink: #1c2b48;
-  --muted: #5e6a80;
-  --rule: #d9e2f0;
+  --ink: #282a2f;
+  --muted: #5f636b;
+  --rule: #d4d0c2;
   --margin: #eab2b9;
   --red: #c2182b;
   --red-wash: #fbecee;
-  --wash: #eef2f8;
-  --ok: #1f6f4a;
+  --wash: #f3f0e8;
+  --ok: #326642;
+  --ok-wash: #dcf5e6;
+  --brand: #6455f5;
+  --brand-wash: #dcd8f3;
+  --brand-dark: #5246c6;
+  --warning: #b45309;
+  --warning-wash: #fef3c7;
+  --gold: #d97706;
+  --navy: #14122e;
+  --navy-accent: #b3a9ff;
+  --step-blue: #2f6fed;
+  --step-green: #0f9f7a;
+  --partial: #6b5632;
+  --partial-wash: #f9d086;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --paper: #111827;
-    --sheet: #172033;
-    --ink: #e3e9f3;
-    --muted: #9aa6bd;
-    --rule: #26334d;
+    --paper: #1a1824;
+    --sheet: #221f35;
+    --ink: #e8e6f0;
+    --muted: #9e9aad;
+    --rule: #3d3858;
     --margin: #6b2f3a;
-    --red: #ff6b78;
+    --red: #ff7a85;
     --red-wash: #3a1d26;
-    --wash: #1c2740;
+    --wash: #2a2640;
     --ok: #6fd3a2;
+    --ok-wash: #1a3d2e;
+    --brand: #8b7fff;
+    --brand-wash: #2d2850;
+    --brand-dark: #a099ff;
+    --warning: #fbbf24;
+    --warning-wash: #2d1f04;
+    --gold: #fbbf24;
+    --navy: #0d0b1f;
+    --navy-accent: #c4beff;
+    --step-blue: #5a8ff5;
+    --step-green: #2bbf95;
+    --partial: #c49a50;
+    --partial-wash: #4a3418;
   }
 }
 :root[data-theme="dark"] {
-  --paper: #111827;
-  --sheet: #172033;
-  --ink: #e3e9f3;
-  --muted: #9aa6bd;
-  --rule: #26334d;
+  --paper: #1a1824;
+  --sheet: #221f35;
+  --ink: #e8e6f0;
+  --muted: #9e9aad;
+  --rule: #3d3858;
   --margin: #6b2f3a;
-  --red: #ff6b78;
+  --red: #ff7a85;
   --red-wash: #3a1d26;
-  --wash: #1c2740;
+  --wash: #2a2640;
   --ok: #6fd3a2;
+  --ok-wash: #1a3d2e;
+  --brand: #8b7fff;
+  --brand-wash: #2d2850;
+  --brand-dark: #a099ff;
+  --warning: #fbbf24;
+  --warning-wash: #2d1f04;
+  --gold: #fbbf24;
+  --navy: #0d0b1f;
+  --navy-accent: #c4beff;
+  --step-blue: #5a8ff5;
+  --step-green: #2bbf95;
+  --partial: #c49a50;
+  --partial-wash: #4a3418;
 }
 
 @theme inline {
@@ -52,7 +92,20 @@
   --color-red-wash: var(--red-wash);
   --color-wash: var(--wash);
   --color-ok: var(--ok);
-  --font-sans: "Atkinson Hyperlegible", system-ui, sans-serif;
+  --color-ok-wash: var(--ok-wash);
+  --color-brand: var(--brand);
+  --color-brand-wash: var(--brand-wash);
+  --color-brand-dark: var(--brand-dark);
+  --color-warning: var(--warning);
+  --color-warning-wash: var(--warning-wash);
+  --color-gold: var(--gold);
+  --color-navy: var(--navy);
+  --color-navy-accent: var(--navy-accent);
+  --color-step-blue: var(--step-blue);
+  --color-step-green: var(--step-green);
+  --color-partial: var(--partial);
+  --color-partial-wash: var(--partial-wash);
+  --font-sans: "Roboto", system-ui, sans-serif;
   --font-hand: "Kalam", "Segoe Print", cursive;
 }
 
@@ -61,8 +114,8 @@ body {
   background: var(--paper);
   color: var(--ink);
   font-family: var(--font-sans);
-  font-size: 17px;
-  line-height: 1.55;
+  font-size: 16px;
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -91,7 +144,7 @@ body {
   transform: rotate(-4deg);
 }
 
-:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; border-radius: 4px; }
+:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: 6px; }
 
 @media (prefers-reduced-motion: no-preference) {
   .ink-in { animation: ink 420ms ease-out both; }

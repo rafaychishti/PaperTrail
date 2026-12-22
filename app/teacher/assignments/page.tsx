@@ -67,17 +67,18 @@ export default async function TeacherAssignmentsPage() {
   }
 
   return (
-    <section className="py-8">
+    <section className="max-w-3xl">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold">Assignments</h1>
+          <p className="text-xs font-semibold uppercase tracking-widest text-brand">Teacher</p>
+          <h1 className="mt-0.5 text-2xl font-extrabold tracking-tight">Assignments</h1>
           <p className="mt-1 text-sm text-muted">
             {assignments.length} assignment{assignments.length !== 1 ? "s" : ""}
           </p>
         </div>
         <Link
           href="/teacher/assignments/new"
-          className="rounded-md bg-ink px-4 py-2 text-sm font-bold text-paper hover:opacity-90"
+          className="rounded-full bg-brand px-5 py-2 text-sm font-bold text-white shadow-[0_6px_20px_rgba(100,85,245,.35)] transition-colors hover:bg-brand-dark"
         >
           + New assignment
         </Link>
@@ -88,7 +89,7 @@ export default async function TeacherAssignmentsPage() {
           <p>No assignments yet.</p>
           <Link
             href="/teacher/assignments/new"
-            className="mt-2 inline-block font-bold underline underline-offset-4 hover:text-red"
+            className="mt-2 inline-block font-bold underline underline-offset-4 hover:text-brand"
           >
             Create your first assignment →
           </Link>
@@ -110,13 +111,13 @@ export default async function TeacherAssignmentsPage() {
                   <div className="flex flex-wrap items-baseline gap-2">
                     <Link
                       href={`/teacher/assignments/${a.id}`}
-                      className="font-bold hover:text-red"
+                      className="font-bold hover:text-brand"
                     >
                       {a.title}
                     </Link>
                     <span
-                      className={`rounded px-1.5 py-0.5 text-xs font-bold ${
-                        a.is_active ? "bg-ok/10 text-ok" : "bg-rule text-muted"
+                      className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
+                        a.is_active ? "bg-ok-wash text-ok" : "bg-rule text-muted"
                       }`}
                     >
                       {a.is_active ? "Active" : "Inactive"}
@@ -144,7 +145,7 @@ export default async function TeacherAssignmentsPage() {
                   )}
                   <Link
                     href={`/teacher/assignments/${a.id}`}
-                    className="ml-auto text-xs text-muted underline underline-offset-4 hover:text-red"
+                    className="ml-auto text-xs text-muted underline underline-offset-4 hover:text-brand"
                   >
                     View details →
                   </Link>
@@ -156,7 +157,7 @@ export default async function TeacherAssignmentsPage() {
                     <input type="hidden" name="isActive" value={String(a.is_active)} />
                     <button
                       type="submit"
-                      className="text-xs text-muted underline underline-offset-4 hover:text-red"
+                      className="text-xs text-muted underline underline-offset-4 hover:text-brand"
                     >
                       {a.is_active ? "Deactivate" : "Activate"}
                     </button>
