@@ -2,6 +2,8 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { getSubject, getChapter } from "@/lib/study-content";
 import FlashcardSession from "./flashcard-client";
+import BookmarkButton from "@/components/BookmarkButton";
+import { isBookmarked } from "@/app/bookmarks/actions";
 
 type Props = { params: Promise<{ subjectSlug: string; chapterSlug: string }>; searchParams: Promise<{ tab?: string }> };
 
@@ -96,6 +98,8 @@ export default async function ChapterPage({ params, searchParams }: Props) {
   const chapter = getChapter(subjectSlug, chapterSlug);
   if (!subject || !chapter) notFound();
 
+  const noteBookmarked = await isBookmarked("note", `${subjectSlug}/${chapterSlug}`);
+
   const tabs = [
     { id: "notes", label: "Notes" },
     { id: "summary", label: "Summary" },
@@ -120,8 +124,8 @@ export default async function ChapterPage({ params, searchParams }: Props) {
       <h1 className="mt-1 text-3xl font-extrabold tracking-tight text-ink">{chapter.name}</h1>
       <p className="mt-1 text-sm text-muted">{chapter.description} · {chapter.readingTime} read</p>
 
-      {/* Practice button */}
-      <div className="mt-4 flex flex-wrap gap-3">
+      {/* Practice button + bookmark */}
+      <div className="mt-4 flex flex-wrap items-center gap-3">
         <Link
           href={`/practice/setup?topic=${encodeURIComponent(chapter.name)}`}
           className="inline-flex items-center gap-2 rounded-full bg-brand px-5 py-2 text-sm font-bold text-white shadow-[0_6px_20px_rgba(100,85,245,.35)] transition-colors hover:bg-brand-dark"
@@ -131,6 +135,12 @@ export default async function ChapterPage({ params, searchParams }: Props) {
           </svg>
           Practice this chapter
         </Link>
+        <BookmarkButton
+          itemType="note"
+          itemId={`${subjectSlug}/${chapterSlug}`}
+          itemLabel={chapter.name}
+          initialBookmarked={noteBookmarked}
+        />
       </div>
 
       {/* Tabs */}

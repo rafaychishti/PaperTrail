@@ -1,7 +1,14 @@
 import { QUESTIONS } from "@/lib/questions";
 import SetupForm from "./setup-form";
 
-export default function PracticeSetupPage() {
+export default async function PracticeSetupPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string>>;
+}) {
+  const sp = await searchParams;
+  const preselect = sp.topic ? decodeURIComponent(sp.topic).split(",") : [];
+
   const topics = Array.from(new Set(QUESTIONS.map((q) => q.topic))).sort();
   const questionsByTopic: Record<string, { id: string; topic: string; totalMarks: number }[]> = {};
   for (const q of QUESTIONS) {
@@ -16,7 +23,7 @@ export default function PracticeSetupPage() {
       <p className="mt-2 text-muted">
         Choose the topics you want to practise. We&apos;ll queue the questions in order.
       </p>
-      <SetupForm topics={topics} questionsByTopic={questionsByTopic} />
+      <SetupForm topics={topics} questionsByTopic={questionsByTopic} initialTopics={preselect} />
     </div>
   );
 }

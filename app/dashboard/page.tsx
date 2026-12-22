@@ -5,6 +5,7 @@ import { getProfile } from "@/lib/profile";
 import { createClient } from "@supabase/supabase-js";
 
 type Attempt = { score: number; max_score: number; created_at: string; topic: string };
+type ExamDate = { id: string; subject_name: string; paper_name: string | null; exam_date: string };
 
 function computeStreak(attempts: Attempt[]): number {
   if (!attempts.length) return 0;
@@ -87,19 +88,29 @@ export default async function DashboardPage() {
   const isTeacher = profile?.role === "teacher" || profile?.role === "admin";
   const dailyGoal = profile?.dailyGoal ?? "regular";
 
-  // Fetch recent attempts for gamification
+  // Fetch recent attempts for gamification + exam dates
   const serviceClient = createClient(
     process.env.SUPABASE_URL!,
     process.env.SUPABASE_SERVICE_ROLE_KEY!
   );
-  const { data: attempts } = await serviceClient
-    .from("attempts")
-    .select("score, max_score, created_at, topic")
-    .eq("user_id", user.id)
-    .order("created_at", { ascending: false })
-    .limit(100);
+  const [{ data: attempts }, { data: exams }] = await Promise.all([
+    serviceClient
+      .from("attempts")
+      .select("score, max_score, created_at, topic")
+      .eq("user_id", user.id)
+      .order("created_at", { ascending: false })
+      .limit(100),
+    serviceClient
+      .from("exam_dates")
+      .select("id, subject_name, paper_name, exam_date")
+      .eq("user_id", user.id)
+      .gte("exam_date", new Date().toISOString().slice(0, 10))
+      .order("exam_date", { ascending: true })
+      .limit(5),
+  ]);
 
   const rows = (attempts ?? []) as Attempt[];
+  const upcomingExams = (exams ?? []) as ExamDate[];
   const totalXP = computeXP(rows);
   const streak = computeStreak(rows);
   const { level, name: levelName } = getLevel(totalXP);
@@ -209,6 +220,32 @@ export default async function DashboardPage() {
                 <span className="text-sm font-bold text-warning">{Math.round(t.avg)}%</span>
               </div>
             ))}
+          </div>
+        </div>
+      )}
+
+      {/* Upcoming exams */}
+      {upcomingExams.length > 0 && (
+        <div className="mb-6 rounded-2xl border border-rule bg-sheet p-5 shadow-sm">
+          <p className="text-xs font-semibold uppercase tracking-widest text-brand mb-3">Upcoming exams</p>
+          <div className="flex flex-col gap-2">
+            {upcomingExams.map((e) => {
+              const daysLeft = Math.round((new Date(e.exam_date).getTime() - Date.now()) / 86_400_000);
+              return (
+                <div key={e.id} className="flex items-center justify-between gap-4">
+                  <div>
+                    <p className="font-bold text-ink">{e.subject_name}</p>
+                    {e.paper_name && <p className="text-xs text-muted">{e.paper_name}</p>}
+                  </div>
+                  <div className="text-right shrink-0">
+                    <p className={`text-sm font-extrabold tabular-nums ${daysLeft <= 7 ? "text-red" : daysLeft <= 30 ? "text-warning" : "text-ok"}`}>
+                      {daysLeft === 0 ? "Today" : daysLeft === 1 ? "Tomorrow" : `${daysLeft}d`}
+                    </p>
+                    <p className="text-xs text-muted">{new Date(e.exam_date + "T00:00:00").toLocaleDateString(undefined, { day: "numeric", month: "short" })}</p>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
       )}

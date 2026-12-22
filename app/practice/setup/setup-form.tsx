@@ -8,12 +8,19 @@ type QuestionMeta = { id: string; topic: string; totalMarks: number };
 export default function SetupForm({
   topics,
   questionsByTopic,
+  initialTopics = [],
 }: {
   topics: string[];
   questionsByTopic: Record<string, QuestionMeta[]>;
+  initialTopics?: string[];
 }) {
   const router = useRouter();
-  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [selected, setSelected] = useState<Set<string>>(() => {
+    const matched = initialTopics.flatMap((t) =>
+      topics.filter((topic) => topic.toLowerCase().includes(t.toLowerCase()))
+    );
+    return new Set(matched);
+  });
 
   function toggle(topic: string) {
     setSelected((prev) => {
