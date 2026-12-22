@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { isDemo } from "@/lib/mode";
-import Sidebar from "@/components/Sidebar";
+import TopHeader from "@/components/TopHeader";
 import BottomNav from "@/components/BottomNav";
 import { getAuthenticatedUser } from "@/lib/supabase-auth";
 
@@ -32,20 +32,24 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         />
       </head>
       <body className="min-h-screen">
-        <Sidebar />
+        <TopHeader />
 
-        <div className="flex min-h-screen flex-col lg:pl-60">
+        <div className="flex min-h-screen flex-col pt-16">
           {isDemo() && (
             <div className="bg-ink px-4 py-2 text-center text-sm text-paper">
               Demo mode — marking uses step checks, not AI. Add an Anthropic or OpenRouter key to
               enable AI marking.
             </div>
           )}
-          <main className="flex-1 px-4 py-6 pb-24 lg:px-8 lg:pb-10">{children}</main>
+          <main className="flex-1 px-4 py-10 pb-24 lg:px-8 lg:pb-10">
+            <div className="mx-auto max-w-[1280px]">
+              {children}
+            </div>
+          </main>
           <footer className="mt-16 border-t border-rule bg-sheet px-4 py-10 text-sm text-muted lg:px-8">
-            <div className="mx-auto max-w-5xl">
-              <div className="grid gap-8 sm:grid-cols-[1fr_auto]">
-                <div>
+            <div className="mx-auto max-w-[1280px]">
+              <div className="grid gap-8 sm:grid-cols-[1fr_1fr_1fr_1fr]">
+                <div className="sm:col-span-2">
                   <p className="font-bold text-ink">PaperTrail AI</p>
                   <p className="mt-1 max-w-xs text-sm">Cambridge A-Level Maths exam practice with point-by-point AI marking.</p>
                   <p className="mt-3 text-xs text-muted/70">
@@ -53,11 +57,17 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                   </p>
                 </div>
                 <div className="flex flex-col gap-1 text-sm">
-                  <p className="text-xs font-bold uppercase tracking-widest text-ink">Quick links</p>
-                  <a href="/" className="hover:text-brand">Question bank</a>
-                  <a href="/practice/setup" className="hover:text-brand">Practice session</a>
+                  <p className="text-xs font-bold uppercase tracking-widest text-ink">Product</p>
+                  <a href="/practice/setup" className="hover:text-brand">Practice</a>
+                  <a href="/study" className="hover:text-brand">Study notes</a>
+                  <a href="/tutor" className="hover:text-brand">AI Tutor</a>
                   <a href="/practice/custom" className="hover:text-brand">Custom marking</a>
+                </div>
+                <div className="flex flex-col gap-1 text-sm">
+                  <p className="text-xs font-bold uppercase tracking-widest text-ink">Account</p>
                   <a href="/register" className="hover:text-brand">Create account</a>
+                  <a href="/login" className="hover:text-brand">Sign in</a>
+                  <a href="/dashboard" className="hover:text-brand">Dashboard</a>
                 </div>
               </div>
             </div>

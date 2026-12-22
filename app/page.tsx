@@ -40,7 +40,7 @@ export default function Home() {
   return (
     <>
       {/* Navy hero */}
-      <section className="-mx-4 -mt-6 overflow-hidden rounded-b-2xl bg-navy px-6 py-14 lg:-mx-8 lg:py-20">
+      <section className="-mx-4 -mt-10 overflow-hidden bg-navy px-6 py-14 lg:-mx-8 lg:py-24">
         <div className="mx-auto max-w-5xl">
           <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-sm font-medium text-navy-accent">
             <span className="h-1.5 w-1.5 rounded-full bg-gold" />
@@ -178,7 +178,7 @@ export default function Home() {
       </section>
 
       {/* CTA band */}
-      <section className="-mx-4 mt-20 overflow-hidden rounded-2xl bg-navy px-6 py-14 text-center lg:-mx-8">
+      <section className="-mx-4 mt-20 overflow-hidden bg-navy px-6 py-14 text-center lg:-mx-8">
         <p className="text-xs font-semibold uppercase tracking-widest text-navy-accent">Get started today</p>
         <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-white lg:text-4xl">
           Ready to Ace Your Exams?
