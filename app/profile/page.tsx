@@ -53,6 +53,8 @@ function computeBadges(attempts: Attempt[]): Badge[] {
   ];
 }
 
+type ExamDate = { id: string; subject_name: string; paper_name: string | null; exam_date: string };
+
 export default async function ProfilePage() {
   const supabase = await createAuthClient();
   if (!supabase) redirect("/login?next=/profile");
@@ -67,17 +69,25 @@ export default async function ProfilePage() {
     process.env.SUPABASE_SERVICE_ROLE_KEY!
   );
 
-  const { data: attempts } = await serviceClient
-    .from("attempts")
-    .select("score, max_score, created_at, topic")
-    .eq("user_id", user.id)
-    .order("created_at", { ascending: true });
+  const [{ data: attempts }, { data: examDates }] = await Promise.all([
+    serviceClient
+      .from("attempts")
+      .select("score, max_score, created_at, topic")
+      .eq("user_id", user.id)
+      .order("created_at", { ascending: true }),
+    serviceClient
+      .from("exam_dates")
+      .select("id, subject_name, paper_name, exam_date")
+      .eq("user_id", user.id)
+      .order("exam_date", { ascending: true }),
+  ]);
 
   const rows = (attempts ?? []) as Attempt[];
   const totalXP = computeXP(rows);
   const streak = computeStreak(rows);
   const badges = computeBadges(rows);
   const studyDays = new Set(rows.map((a) => a.created_at.slice(0, 10))).size;
+  const upcomingExams = (examDates ?? []) as ExamDate[];
 
   return (
     <ProfileClient
@@ -91,6 +101,7 @@ export default async function ProfilePage() {
       totalAttempts={rows.length}
       badges={badges}
       userId={user.id}
+      examDates={upcomingExams}
     />
   );
 }
